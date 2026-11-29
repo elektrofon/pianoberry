@@ -31,6 +31,9 @@ PACKAGES="
 	pcre2.tcz
 	fontconfig.tcz
 	libEGL.tcz
+	wayland.tcz
+	libnghttp2.tcz
+	libssh2.tcz
 	curl.tcz
 "
 
@@ -186,6 +189,7 @@ mkdir -p root/.local/share/Modartt/Pianoteq/MidiMappings
 
 install -m 644 ../Pianoteq.prefs root/.config/Modartt/Pianoteq84.prefs
 install -m 644 ../Pianoteq.prefs root/.config/Modartt/Pianoteq90.prefs
+install -m 644 ../Pianoteq.prefs root/.config/Modartt/Pianoteq93.prefs
 install -m 644 ../midi-map.ptm root/.local/share/Modartt/Pianoteq/MidiMappings/
 
 # Add Pianoteq binary
