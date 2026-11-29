@@ -62,4 +62,27 @@ fi
 
 umount /mnt/mmcblk0p1
 
+# Wait up to 10s for an ALSA playback device to finish initializing
+WAIT_COUNT=0
+while ! grep -q 'playback' /proc/asound/pcm 2>/dev/null; do
+	sleep 0.2
+	WAIT_COUNT=$((WAIT_COUNT + 1))
+	[ "$WAIT_COUNT" -ge 50 ] && break
+done
+
+# Auto-select first ALSA playback device using JUCE's exact naming format
+PCM_LINE=$(grep -m1 'playback' /proc/asound/pcm 2>/dev/null)
+if [ -n "$PCM_LINE" ]; then
+	CARD_NUM=$(echo "$PCM_LINE" | awk -F'[-:]' '{print $1+0}')
+	PCM_NAME=$(echo "$PCM_LINE" | awk -F' *: *' '{print $2}')
+	CARD_LONG_NAME=$(awk -v c="$CARD_NUM" '$1 == c { sub(/^.* - /, ""); print; exit }' /proc/asound/cards)
+
+	if [ -n "$CARD_LONG_NAME" ] && [ -n "$PCM_NAME" ]; then
+		JUCE_DEV="${CARD_LONG_NAME}, ${PCM_NAME}; Direct hardware device without any conversions"
+		for pref in /root/.config/Modartt/Pianoteq*.prefs; do
+			[ -f "$pref" ] && sudo sed -i "s|audioOutputDeviceName=\"[^\"]*\"|audioOutputDeviceName=\"${JUCE_DEV}\"|g" "$pref"
+		done
+	fi
+fi
+
 sudo "/usr/bin/Pianoteq" --headless --preset "$PIANOTEQ_INITIAL_PRESET" --midimapping "midi-map"
